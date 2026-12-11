@@ -1,0 +1,6 @@
+tests
+*.pptx
+*.db
+run.bat
+run.sh
+.venv
