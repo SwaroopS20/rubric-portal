@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubric Review Portal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="file-warning" class="file-warning" hidden>
+  This page was opened as a file. Start the server (<code>python -m uvicorn backend.main:app</code>) and open
+  <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a> instead.
+</div>
+<script>if (location.protocol === "file:") document.getElementById("file-warning").hidden = false;</script>
+
+<header class="topbar" id="topbar" hidden>
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+    <span class="brand-name">Rubric<span>Review</span></span>
+  </div>
+  <div id="userbox" class="userbox" hidden>
+    <span id="avatar" class="avatar"></span>
+    <div class="who"><strong id="whoami"></strong><span id="role-pill" class="role-pill"></span></div>
+    <button id="logout" class="btn ghost small">Log out</button>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN -->
+  <section id="login-view" class="login" hidden>
+    <div class="login-hero">
+      <span class="logo big"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+      <h1>Rubric Review Portal</h1>
+      <p>Score submissions against a weighted rubric and leave clear reviewer notes, all in one place.</p>
+      <ul>
+        <li><b>4</b> weighted criteria</li>
+        <li><b>Live</b> score preview</li>
+        <li><b>Role-based</b> access</li>
+      </ul>
+    </div>
+    <form id="login-form" class="login-card">
+      <h2>Welcome back</h2>
+      <p class="hint">Sign in to continue, or pick a demo account:</p>
+      <div class="chips">
+        <button type="button" class="chip" data-u="riya">Riya <small>reviewer</small></button>
+        <button type="button" class="chip" data-u="arjun">Arjun <small>reviewer</small></button>
+        <button type="button" class="chip" data-u="meera">Meera <small>viewer</small></button>
+      </div>
+      <label>Username <input id="username" autocomplete="username" required placeholder="e.g. riya"></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password" required placeholder="demo123"></label>
+      <div id="login-error" class="error" role="alert"></div>
+      <button type="submit" class="btn primary block">Sign in</button>
+      <p class="hint center">Synthetic demo data only. Password for all demo users: <code>demo123</code></p>
+    </form>
+  </section>
+
+  <!-- LIST -->
+  <section id="list-view" hidden>
+    <div class="page-head">
+      <div><h2>Submissions</h2><p class="hint">Pick a submission to score it and write notes.</p></div>
+    </div>
+    <div id="stats" class="stats"></div>
+    <div class="toolbar">
+      <div class="search"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" placeholder="Search by title or team..." aria-label="Search submissions"></div>
+      <select id="filter" aria-label="Filter submissions">
+        <option value="all">All submissions</option>
+        <option value="pending">Not reviewed by me</option>
+        <option value="done">Reviewed by me</option>
+      </select>
+    </div>
+    <div id="submission-list" class="list"></div>
+  </section>
+
+  <!-- DETAIL -->
+  <section id="detail-view" hidden>
+    <button id="back" class="btn ghost small">&larr; Back to submissions</button>
+    <div class="detail-grid">
+      <div class="col-left">
+        <div class="card hero-card">
+          <div class="row">
+            <span id="d-avatar" class="avatar lg"></span>
+            <div><h2 id="d-title"></h2><p class="meta" id="d-meta"></p></div>
+          </div>
+          <p id="d-summary" class="summary"></p>
+        </div>
+        <div class="card">
+          <h3>All reviews</h3>
+          <div id="reviews"></div>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <form id="review-form" class="card sticky" novalidate>
+          <h3>Your review</h3>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="ring-bg" cx="50" cy="50" r="42"/>
+              <circle id="ring-fg" class="ring-fg" cx="50" cy="50" r="42"/>
+            </svg>
+            <div class="ring-text"><strong id="total">0</strong><span>/ 100</span></div>
+          </div>
+          <div id="grade" class="grade center"></div>
+          <div id="criteria"></div>
+          <label class="notes-label">Reviewer notes
+            <textarea id="notes" rows="4" maxlength="1000" placeholder="What went well? What should be improved? (min 10 characters)"></textarea>
+            <span class="count"><span id="notes-count">0</span> / 1000</span>
+          </label>
+          <div id="review-error" class="error" role="alert"></div>
+          <button type="submit" class="btn primary block">Save review</button>
+        </form>
+        <div id="readonly-note" class="card readonly" hidden>
+          <b>View only.</b> Your role is <b>viewer</b>, so you can read reviews but not score.
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
